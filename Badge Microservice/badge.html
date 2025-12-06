@@ -1,0 +1,24 @@
+<!-- File: index.html -->
+<!-- main file where most of the programs UIs are displayed -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badge Page</title>
+  <link rel="stylesheet" href="badge_style.css" />
+</head>
+<body>
+    <div id="badgeButton" class="badge-button">🏆</div>
+    <div id="badgeOverlay" style="display: none;">
+    <div id="badgePage">
+      <div id="badgeExitButton" class="badge-exit-button">✕</div>
+      <h2 id="badgePageTitle">Badges</h2>
+      <div id="badgeGrid" class="badge-grid">
+        <!-- badges will be dynamically generated here -->
+      </div>
+    </div>
+  </div>
+  <script src="badge.js"></script>
+</body>
+</html>

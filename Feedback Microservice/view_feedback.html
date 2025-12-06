@@ -1,0 +1,101 @@
+<!-- File: view_feedback.html -->
+<!-- allows a user to view the feedback for the feedback microservice -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Feedback</title>
+    <link rel="stylesheet" href="feedback_style.css" />
+</head>
+<body class = "viewFeedback">
+
+    <h1>Feedback Viewer</h1>
+
+    <div id="password-section">
+        <h2>Enter Password</h2>
+        <p>This page is protected. Please enter the admin password.</p>
+        <input type="password" id="passwordInput" placeholder="Enter password">
+        <br>
+        <button onclick="checkPassword()">Submit</button>
+        <p id="errorMessage" style="color:red; display:none;">Incorrect password. Try again.</p>
+    </div>
+
+    <div id="feedback-section" style="display:none;">
+        <h2>All Feedback Entries</h2>
+        <button onclick="loadFeedback()">Refresh</button>
+        <div id="feedback-table-container"></div>
+    </div>
+
+<script>
+    const CORRECT_PASSWORD = "FranklinMint425"; //set your password here
+
+    function checkPassword() {
+        const input = document.getElementById("passwordInput").value;
+        const error = document.getElementById("errorMessage");
+
+        if (input === CORRECT_PASSWORD) {
+            document.getElementById("password-section").style.display = "none";
+            document.getElementById("feedback-section").style.display = "block";
+            loadFeedback();
+        } else {
+            error.style.display = "block";
+        }
+    }
+
+    //fetch and display feedback data
+    async function loadFeedback() {
+        const container = document.getElementById("feedback-table-container");
+        container.innerHTML = "<p>Loading...</p>";
+
+        try {
+            const response = await fetch("http://localhost:3001/api/feedback");
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                container.innerHTML = "<p>Error: Invalid response from server.</p>";
+                return;
+            }
+
+            if (data.length === 0) {
+                container.innerHTML = "<p>No feedback found.</p>";
+                return;
+            }
+
+            //build table with feedback
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Category</th>
+                            <th>Message</th>
+                            <th>Submitted At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            data.forEach(entry => {
+                html += `
+                    <tr>
+                        <td>${entry.name}</td>
+                        <td>${entry.email}</td>
+                        <td>${entry.category}</td>
+                        <td>${entry.message}</td>
+                        <td>${new Date(entry.submittedAt).toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+
+            html += "</tbody></table>";
+            container.innerHTML = html;
+
+        } catch (err) {
+            container.innerHTML = "<p>Error loading feedback.</p>";
+            console.error(err);
+        }
+    }
+</script>
+</body>
+</html>
